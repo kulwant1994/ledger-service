@@ -9,6 +9,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.TenantId;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -24,6 +25,14 @@ public class JournalEntry {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    // The tenant this row belongs to (agreed extra field, step C).
+    // @TenantId: Hibernate fills it in on insert from TenantIdentifierResolver and adds
+    // "tenant_id = ?" to every query on this entity. updatable = false: it never changes.
+    // Getter only, no setter: the tenant must come from the request, never from code.
+    @TenantId
+    @Column(name = "tenant_id", nullable = false, updatable = false, length = 64)
+    private String tenantId;
+
     @Column(name = "entry_date", nullable = false)
     private LocalDate entryDate;
 
@@ -37,6 +46,10 @@ public class JournalEntry {
     @Column(name = "reverses_entry_id")
     private Long reversesEntryId;
 
+    // The client's Idempotency-Key header (agreed extra field, step B). NULL for reversals.
+    @Column(name = "idempotency_key", length = 100)
+    private String idempotencyKey;
+
     // Saving the entry also saves its lines (cascade PERSIST).
     // Ordered by id = the order the lines were inserted, i.e. the order the caller sent them.
     @OneToMany(mappedBy = "entry", cascade = CascadeType.PERSIST)
@@ -49,6 +62,10 @@ public class JournalEntry {
 
     public void setId(Long id) {
         this.id = id;
+    }
+
+    public String getTenantId() {
+        return tenantId;
     }
 
     public LocalDate getEntryDate() {
@@ -81,6 +98,14 @@ public class JournalEntry {
 
     public void setReversesEntryId(Long reversesEntryId) {
         this.reversesEntryId = reversesEntryId;
+    }
+
+    public String getIdempotencyKey() {
+        return idempotencyKey;
+    }
+
+    public void setIdempotencyKey(String idempotencyKey) {
+        this.idempotencyKey = idempotencyKey;
     }
 
     public List<JournalLine> getLines() {
