@@ -35,10 +35,15 @@ public class TenantFilter extends OncePerRequestFilter {
         this.objectMapper = objectMapper;
     }
 
-    /** Only the API needs a tenant (not e.g. Spring's /error page). */
+    /**
+     * Only the API needs a tenant (not e.g. Spring's /error page).
+     * Not the payment webhook either: the provider sends no X-Tenant-Id header; the tenant is
+     * in the signed body, and PaymentWebhookService sets it after checking the signature.
+     */
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
-        return !request.getRequestURI().startsWith("/api/");
+        String uri = request.getRequestURI();
+        return !uri.startsWith("/api/") || uri.startsWith("/api/v1/webhooks/");
     }
 
     @Override

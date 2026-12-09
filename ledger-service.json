@@ -1,0 +1,207 @@
+{
+  "info": {
+    "_postman_id": "3c9086d7-8908-4fbe-a619-b4a1eefac498",
+    "name": "My Collection",
+    "description": "### Welcome to Postman! This is your first collection. \n\nCollections are your starting point for building and testing APIs. You can use this one to:\n\n• Group related requests\n• Test your API in real-world scenarios\n• Document and share your requests\n\nUpdate the name and overview whenever you’re ready to make it yours.\n\n[Learn more about Postman Collections.](https://learning.postman.com/docs/collections/collections-overview/)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "49914010",
+    "_collection_link": "https://go.postman.co/collection/49914010-3c9086d7-8908-4fbe-a619-b4a1eefac498?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Get entries by id",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Tenant-Id",
+            "value": "Nividous"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:8080/api/v1/journal-entries/5",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "v1",
+            "journal-entries",
+            "5"
+          ]
+        },
+        "description": "This is a GET request and it is used to \"get\" data from an endpoint. There is no request body for a GET request, but you can use query parameters to help specify the resource you want data on (e.g., in this request, we have `id=1`).\n\nA successful GET response will have a `200 OK` status, and should include some kind of response body - for example, HTML web content or JSON data."
+      },
+      "response": []
+    },
+    {
+      "name": "save-entries",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Successful POST request\", function () {",
+              "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+              "});",
+              ""
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "qwsder67gftr"
+          },
+          {
+            "key": "X-Tenant-Id",
+            "value": "Nividous"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"entryDate\": \"2026-09-15\",\n  \"description\": \"Customer payment received\",\n  \"lines\": [\n    { \"accountCode\": \"1000-BANK\",  \"amount\": \"10000.00\", \"direction\": \"DEBIT\" },\n    { \"accountCode\": \"4000-SALES\", \"amount\": \"10000.00\", \"direction\": \"CREDIT\" }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/v1/journal-entries",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "v1",
+            "journal-entries"
+          ]
+        },
+        "description": "This is a POST request, submitting data to an API via the request body. This request submits JSON data, and the data is reflected in the response.\n\nA successful POST request typically returns a `200 OK` or `201 Created` response code."
+      },
+      "response": []
+    },
+    {
+      "name": "getall-entries",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Tenant-Id",
+            "value": "Nividous"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:8080/api/v1/journal-entries??from=2026-09-01&to=2026-09-16&page=0&size=20",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "v1",
+            "journal-entries"
+          ],
+          "query": [
+            {
+              "key": "?from",
+              "value": "2026-09-01"
+            },
+            {
+              "key": "to",
+              "value": "2026-09-16"
+            },
+            {
+              "key": "page",
+              "value": "0"
+            },
+            {
+              "key": "size",
+              "value": "20"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "getbalance",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Tenant-Id",
+            "value": "Nividous"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:8080/api/v1/accounts/nividous/balance",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "v1",
+            "accounts",
+            "nividous",
+            "balance"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "reverse-journal",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Tenant-Id",
+            "value": "Nividous"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:8080/api/v1/journal-entries/5/reverse",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "v1",
+            "journal-entries",
+            "5",
+            "reverse"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}

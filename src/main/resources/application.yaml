@@ -1,11 +1,14 @@
+
 spring:
   application:
     name: ledger-service
+
   datasource:
     url: jdbc:mysql://localhost:3306/ledger?createDatabaseIfNotExist=true&serverTimezone=UTC&useSSL=false&allowPublicKeyRetrieval=true
-    username: ${DB_USERNAME:root}
-    password: ${DB_PASSWORD:kulwant}
+    username: ${DB_USERNAME:username}
+    password: ${DB_PASSWORD:password}
     driver-class-name: com.mysql.cj.jdbc.Driver
+
   jpa:
     hibernate:
       ddl-auto: none
@@ -14,9 +17,16 @@ spring:
       hibernate:
         jdbc:
           time_zone: UTC
-        # Avoids N+1 queries in the list: the lines of up to 50 entries are loaded
-        # in ONE query (where entry_id in (...)) instead of one query per entry.
+        # Avoids N+1 queries in the list.
+        # Lines of up to 50 entries are loaded in one query.
         default_batch_fetch_size: 50
+
   flyway:
     enabled: true
     locations: classpath:db/migration
+
+ledger:
+  webhook:
+    # Shared secret for payment webhook HMAC-SHA256 signature.
+    # Default is for local testing only.
+    secret: ${WEBHOOK_SECRET:qawsedrfgtyhjuiklop123vf}

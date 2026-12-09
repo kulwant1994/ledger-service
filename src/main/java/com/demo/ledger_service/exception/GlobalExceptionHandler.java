@@ -1,9 +1,13 @@
 package com.demo.ledger_service.exception;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonMappingException;
+import jakarta.validation.ConstraintViolationException;
+import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.transaction.CannotCreateTransactionException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingRequestHeaderException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -25,6 +29,39 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(UnbalancedEntryException.class)
     public ProblemDetail handleUnbalanced(UnbalancedEntryException e) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.UNPROCESSABLE_ENTITY, e.getMessage());
+    }
+
+    /** Webhook: missing or wrong X-Signature. Nothing was written. */
+    @ExceptionHandler(InvalidSignatureException.class)
+    public ProblemDetail handleInvalidSignature(InvalidSignatureException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, e.getMessage());
+    }
+
+    /** Webhook: the signed body is not valid JSON or has a value of the wrong type. */
+    @ExceptionHandler(JsonProcessingException.class)
+    public ProblemDetail handleBadWebhookJson(JsonProcessingException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Malformed JSON request");
+    }
+
+    /** Webhook: a field of the signed body breaks a rule, e.g. a missing eventId or a negative amount. */
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ProblemDetail handleInvalidWebhookBody(ConstraintViolationException e) {
+        List<String> errors = e.getConstraintViolations().stream()
+                .map(violation -> violation.getPropertyPath() + ": " + violation.getMessage())
+                .sorted()
+                .toList();
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Invalid request");
+        problem.setProperty("errors", errors);
+        return problem;
+    }
+
+    /**
+     * The database cannot be reached. 503 tells a caller to try again later; for the payment
+     * webhook this makes the provider redeliver the notification, so it is not lost.
+     */
+    @ExceptionHandler({CannotCreateTransactionException.class, DataAccessResourceFailureException.class})
+    public ProblemDetail handleDatabaseDown(RuntimeException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE, "Database unavailable, please retry");
     }
 
     /** The same Idempotency-Key came back with a different body. */
